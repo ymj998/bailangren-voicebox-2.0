@@ -1,47 +1,46 @@
-姓名: 构建Android安装包
+name: Build Android APK
 
-在……之上:
-workflow_dispatch:
-推:
-分支机构:
-- 主要的
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
 
-招聘:
-建立:
-连续的: Ubuntu-最新
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-步骤:
-  - 姓名: 签出存储库
-uses: 操作/结帐@v4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-  - 姓名: 设置Java
-uses: 操作/设置-Java@v4
-和……一起:
-分布: temurin
-java版: '17'
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-  - 姓名: 安装解压缩
-跑: sudo apt-get更新&&sudo apt-get安装-y解压缩
+      - name: Setup Gradle
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: '8.9'
 
-  - 姓名: 提取项目
-跑: |
-解压缩-q"白狼人机语音盒2.0_手机云端编译版.zip”-d源
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-  - 姓名: 构建安装包
-跑: |
-CD源
-gradlew=$(find. -name gradlew-type f|head-n1)
-如果[-z"$gradlew"]；则
-回声"没有找到 Gradle Wrapper"
-出口1
-Fi
-chmod+x"$gradlew"
-CD"$(目录名"$gradlew")"
-./gradlew装配调试
+      - name: Install SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-  - 姓名: 上传安装包
-uses: 操作/上载工件@v4
-和……一起:
-姓名: 白朗仁-Voicebox-2.0-APK
-路径: source/**/build/outputs/apk/**/*.apk
-if-no-file-found: 错误
+      - name: Extract project
+        run: |
+          unzip -q "白狼人机语音盒2.0_手机云端编译版.zip" -d source
+
+      - name: Build APK
+        run: |
+          cd source/WhiteWolfVoiceBox2
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WhiteWolfVoicebox-2.0
+          path: source/WhiteWolfVoiceBox2/app/build/outputs/apk/debug/app-debug.apk
