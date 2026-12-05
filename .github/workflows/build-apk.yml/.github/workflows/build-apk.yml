@@ -1,0 +1,46 @@
+姓名: 构建安卓安装包
+
+在……之上:
+workflow_dispatch:
+推:
+分支机构: [主要的]
+
+招聘:
+建立:
+连续的: Ubuntu-最新
+
+步骤:
+      - 姓名: 结账
+uses: 操作/结帐@v4
+
+      - 姓名: 设置Java
+uses: 操作/设置-Java@v4
+和……一起:
+分布: temurin
+java版: '17'
+
+      - 姓名: 设置渐变
+uses: gradle/操作/设置-gradle@v4
+和……一起:
+gradle-version: '8.9'
+
+      - 姓名: 设置Android SDK
+uses: android-actions/setup-android@v3
+
+      - 姓名: 安装Android SDK
+跑: sdkmanager'平台；android-35' 'build-tools；35.0.0'
+
+      - 姓名: 提取源
+跑: |
+          unzip -q 白狼人机语音盒2.0_手机云端编译版.zip -d extracted
+
+      - 姓名: 构建安装包
+跑: |
+CD提取/WhiteWolfVoiceBox2
+Gradle装配调试
+
+      - 姓名: 上传安装包
+uses: 操作/上载工件@v4
+和……一起:
+姓名: WhiteWolfVoiceBox2
+路径: extracted/WhiteWolfVoiceBox2/app/build/outputs/apk/debug/app-debug.APK
